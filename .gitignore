@@ -223,3 +223,6 @@ __marimo__/
 .streamlit/secrets.toml
 
 sample.wav
+
+# articles
+articles/

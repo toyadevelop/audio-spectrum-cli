@@ -51,6 +51,26 @@ python analyze.py chirp.wav --mode spectrogram --output spec.png --n-fft 1024
 - `--db-range 80` はスペクトログラムのカラーマップをピークから80 dB下までに固定します。
 - 入力ファイルが見つからない場合や、不正なWAVの場合はエラー内容を表示して終了します。
 
+## IIRフィルタ設計
+
+ButterworthフィルタをSOS（2次セクション）形式で設計し、振幅・位相のボード線図を出力します。カットオフ周波数はナイキスト周波数未満で指定してください。
+
+```bash
+python filter_cli.py --type lowpass --cutoff 1000 --order 4 --fs 48000 --plot lowpass.png
+python filter_cli.py --type bandpass --cutoff 300 3000 --order 4
+```
+
+`--type` は `lowpass`、`highpass`、`bandpass` を指定できます。バターワースは既定で4次、サンプルレートは48 kHzです。`--design biquad --order 2` を選ぶと2次biquadを使い、`--q` でQ値を指定できます。Qを省略したLPF/HPFはButterworth相当（Q=1/√2）になり、BPFは指定した帯域幅からQを求めます。プロットは20 Hz〜20 kHz（ナイキスト周波数まで）で、上段がゲイン[dB]、下段がunwrap済み位相[deg]です。
+
+WAVをフィルタリングする場合は、`--input` と `--out-wav` を両方指定します。WAVのサンプルレートは `--fs` と一致させてください。マルチチャンネルはチャンネルを保ったままSOSフィルタを適用し、ピークが1を超える場合はクリッピングを避けるために全体を減衰して書き出します。
+
+```bash
+python filter_cli.py --type lowpass --cutoff 1000 --order 4 \
+  --input sample.wav --out-wav filtered.wav --plot response.png
+```
+
+テストは `python -m pytest` で実行できます。
+
 ## 出力例
 
 下図は同梱の `sample.wav` を `--n-fft 2048` で解析した画像です。

@@ -69,6 +69,25 @@ python filter_cli.py --type lowpass --cutoff 1000 --order 4 \
   --input sample.wav --out-wav filtered.wav --plot response.png
 ```
 
+## ルームインパルス応答と畳み込み
+
+実測データを使わずに、初期反射音とRT60に沿って指数減衰するノイズテイルを含むテスト用RIRを生成できます。ノイズは白色（既定）またはピンク色を選べ、seedを指定すると再現できます。
+
+```bash
+python generate_ir.py --output room_ir.wav --sample-rate 48000 --rt60 0.8 --duration 1.2
+python generate_ir.py --noise pink --seed 12 --output room_ir_pink.wav
+```
+
+ドライ音源をRIRと畳み込むには、直接畳み込みまたはFFT畳み込みを選択します。両入力のサンプルレートが一致しない場合はエラーにして停止します。ステレオ音源では各チャンネルに同じモノラルIRを適用し、出力ピークを既定の-1 dBFSに正規化します。
+
+```bash
+python convolve_cli.py --input sample.wav --ir room_ir.wav --output reverberant.wav --method fft
+python convolve_cli.py --input sample.wav --ir room_ir.wav --output reverberant.wav \
+  --method direct --benchmark
+```
+
+`--benchmark` は両方式の計算時間と、正規化前の結果間の最大絶対誤差を表示します。目標ピークは `--target-peak-dbfs -3` のように変更できます（0 dBFS以下）。
+
 テストは `python -m pytest` で実行できます。
 
 ## 出力例

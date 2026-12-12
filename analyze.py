@@ -2,8 +2,6 @@
 """Plot a WAV file's time waveform and windowed FFT spectrum."""
 
 import argparse
-import sys
-import wave
 from pathlib import Path
 
 import matplotlib
@@ -49,7 +47,9 @@ def read_wav(path: Path) -> tuple[int, np.ndarray]:
     return sample_rate, audio
 
 
-def average_spectrum(audio: np.ndarray, sample_rate: int, n_fft: int) -> tuple[np.ndarray, np.ndarray]:
+def average_spectrum(
+    audio: np.ndarray, sample_rate: int, n_fft: int
+) -> tuple[np.ndarray, np.ndarray]:
     window = np.hanning(n_fft)
     window_sum = window.sum()
     hop = max(1, n_fft // 2)
@@ -62,7 +62,7 @@ def average_spectrum(audio: np.ndarray, sample_rate: int, n_fft: int) -> tuple[n
         available = min(n_fft, audio.size - start)
         frame[:available] = audio[start : start + available]
         magnitude = np.abs(np.fft.rfft(frame * window)) / window_sum
-        magnitude[1:-1 if n_fft % 2 == 0 else None] *= 2
+        magnitude[1 : -1 if n_fft % 2 == 0 else None] *= 2
         amplitude += magnitude
         frame_count += 1
 
@@ -127,7 +127,7 @@ def compute_spectrogram(
         scaling="spectrum",
     )
     amplitude = np.abs(spectrum)
-    amplitude[1:-1 if n_fft % 2 == 0 else None] *= 2
+    amplitude[1 : -1 if n_fft % 2 == 0 else None] *= 2
     spectrum_db = 20 * np.log10(np.maximum(amplitude, 1e-12))
     return frequencies, times, spectrum_db
 

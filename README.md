@@ -88,7 +88,31 @@ python convolve_cli.py --input sample.wav --ir room_ir.wav --output reverberant.
 
 `--benchmark` は両方式の計算時間と、正規化前の結果間の最大絶対誤差を表示します。目標ピークは `--target-peak-dbfs -3` のように変更できます（0 dBFS以下）。
 
-テストは `python -m pytest` で実行できます。
+## ESSによるスピーカー測定
+
+20 Hz〜20 kHzの対数スイープと対応する逆フィルタを生成し、スイープ再生音を録音してIRを抽出します。スイープ生成時の周波数範囲・フェード設定は測定時も同じにしてください。
+
+```bash
+python generate_sweep.py --sweep sweep.wav --inverse inverse.wav
+python measure_ir.py --recorded recorded.wav --inverse inverse.wav \
+  --out-ir ir.wav --out-plot measurement.png
+```
+
+実機がない場合は `--simulate` で100 Hz HPF、5 kHz LPF、微弱なノイズを含む録音を生成して処理できます。
+
+```bash
+python measure_ir.py --simulate --out-ir simulated-ir.wav --out-plot measurement.png
+```
+
+ピーク位置の自動検出、抽出IRの時間波形、FFT周波数特性を含む画像を出力します。理論背景と対数スイープを使う理由は[ESS測定の記事](articles/ess-speaker-measurement.md)を参照してください。
+
+テストと静的チェックは次のコマンドで実行できます。GitHub Actionsでも同じチェックがpushとpull requestごとに実行されます。
+
+```bash
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+```
 
 ## 出力例
 

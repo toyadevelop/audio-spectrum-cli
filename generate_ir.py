@@ -35,18 +35,23 @@ def generate_ir(
     if noise_type not in ("white", "pink"):
         raise ValueError("Noise type must be white or pink.")
 
-    sample_count = int(round(sample_rate * duration))
+    sample_count = round(sample_rate * duration)
     if sample_count < 1:
         raise ValueError("Duration must produce at least one sample.")
     rng = np.random.default_rng(seed)
     ir = np.zeros(sample_count, dtype=np.float64)
     ir[0] = 1.0
-    for delay, amplitude in ((0.011, 0.55), (0.017, 0.35), (0.029, 0.22), (0.043, 0.16)):
-        reflection_index = int(round(delay * sample_rate))
+    for delay, amplitude in (
+        (0.011, 0.55),
+        (0.017, 0.35),
+        (0.029, 0.22),
+        (0.043, 0.16),
+    ):
+        reflection_index = round(delay * sample_rate)
         if reflection_index < sample_count:
             ir[reflection_index] += amplitude
 
-    tail_start = min(int(round(0.05 * sample_rate)), sample_count)
+    tail_start = min(round(0.05 * sample_rate), sample_count)
     tail_length = sample_count - tail_start
     if tail_length:
         if noise_type == "pink":
@@ -71,8 +76,12 @@ def main() -> None:
         default=Path("room_ir.wav"),
         help="Output WAV path (default: room_ir.wav)",
     )
-    parser.add_argument("--sample-rate", type=int, default=48_000, help="Sample rate in Hz")
-    parser.add_argument("--rt60", type=float, default=0.8, help="Reverberation time in seconds")
+    parser.add_argument(
+        "--sample-rate", type=int, default=48_000, help="Sample rate in Hz"
+    )
+    parser.add_argument(
+        "--rt60", type=float, default=0.8, help="Reverberation time in seconds"
+    )
     parser.add_argument(
         "--duration",
         type=float,
@@ -89,7 +98,9 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        ir = generate_ir(args.sample_rate, args.rt60, args.duration, args.noise, args.seed)
+        ir = generate_ir(
+            args.sample_rate, args.rt60, args.duration, args.noise, args.seed
+        )
         wavfile.write(args.output, args.sample_rate, ir)
     except (OSError, ValueError) as exc:
         parser.exit(1, f"Error: {exc}\n")

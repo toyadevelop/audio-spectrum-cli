@@ -227,3 +227,4 @@ sample.wav
 # articles
 articles/*
 !articles/room-impulse-response-convolution.md
+!articles/ess-speaker-measurement.md

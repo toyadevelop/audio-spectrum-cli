@@ -225,4 +225,5 @@ __marimo__/
 sample.wav
 
 # articles
-articles/
+articles/*
+!articles/room-impulse-response-convolution.md

@@ -21,9 +21,7 @@ def test_lowpass_response_has_expected_cutoff_and_stopband_attenuation() -> None
     digital_frequency_ratio = np.tan(np.pi * 4_000 / sample_rate) / np.tan(
         np.pi * cutoff / sample_rate
     )
-    theoretical_stopband_gain = -10 * np.log10(
-        1 + digital_frequency_ratio ** (2 * 4)
-    )
+    theoretical_stopband_gain = -10 * np.log10(1 + digital_frequency_ratio ** (2 * 4))
 
     assert dc_gain == pytest.approx(0, abs=0.02)
     assert cutoff_gain == pytest.approx(-3.0103, abs=0.03)

@@ -2,8 +2,8 @@
 """Design an IIR filter, plot its Bode response, and optionally filter a WAV."""
 
 import argparse
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 import matplotlib
 
@@ -94,9 +94,7 @@ def design_filter(
     q: float | None = None,
 ) -> np.ndarray:
     """Return a validated low-, high-, or band-pass filter in SOS form."""
-    frequencies = _validate_filter(
-        filter_type, cutoff, order, sample_rate, design, q
-    )
+    frequencies = _validate_filter(filter_type, cutoff, order, sample_rate, design, q)
     if design == "biquad":
         return _design_biquad(filter_type, frequencies, sample_rate, q)
 
@@ -200,9 +198,9 @@ def filter_audio(audio: np.ndarray, sos: np.ndarray) -> np.ndarray:
     if not np.all(np.isfinite(audio)):
         raise ValueError("Audio contains non-finite samples.")
     initial_state = signal.sosfilt_zi(sos)
-    initial_state = initial_state.reshape(
-        initial_state.shape + (1,) * (audio.ndim - 1)
-    ) * audio[0]
+    initial_state = (
+        initial_state.reshape(initial_state.shape + (1,) * (audio.ndim - 1)) * audio[0]
+    )
     filtered, _ = signal.sosfilt(sos, audio, axis=0, zi=initial_state)
     if not np.all(np.isfinite(filtered)):
         raise ValueError("Filter produced non-finite audio samples.")
@@ -234,7 +232,9 @@ def filter_wav(
     try:
         input_rate, data = wavfile.read(input_path)
     except (OSError, EOFError, ValueError) as exc:
-        raise ValueError(f"Could not read '{input_path}' as a valid WAV file: {exc}") from exc
+        raise ValueError(
+            f"Could not read '{input_path}' as a valid WAV file: {exc}"
+        ) from exc
     if input_rate != sample_rate:
         raise ValueError(
             f"WAV sample rate is {input_rate} Hz but --fs is {sample_rate} Hz; "
@@ -266,8 +266,12 @@ def main() -> None:
         required=True,
         help="One cutoff in Hz, or two increasing cutoffs for bandpass",
     )
-    parser.add_argument("--order", type=int, default=4, help="Filter order (default: 4)")
-    parser.add_argument("--fs", type=int, default=48_000, help="Sample rate in Hz (default: 48000)")
+    parser.add_argument(
+        "--order", type=int, default=4, help="Filter order (default: 4)"
+    )
+    parser.add_argument(
+        "--fs", type=int, default=48_000, help="Sample rate in Hz (default: 48000)"
+    )
     parser.add_argument(
         "--design",
         choices=("butterworth", "biquad"),
@@ -276,7 +280,10 @@ def main() -> None:
     )
     parser.add_argument("--q", type=float, help="Biquad quality factor")
     parser.add_argument(
-        "--plot", type=Path, default=Path("bode.png"), help="Bode plot path (default: bode.png)"
+        "--plot",
+        type=Path,
+        default=Path("bode.png"),
+        help="Bode plot path (default: bode.png)",
     )
     parser.add_argument("--input", type=Path, help="Optional input WAV file to filter")
     parser.add_argument("--out-wav", type=Path, help="Filtered output WAV path")
@@ -284,9 +291,12 @@ def main() -> None:
 
     if (args.input is None) != (args.out_wav is None):
         parser.error("--input and --out-wav must be specified together.")
-    if args.input is not None and args.out_wav is not None:
-        if args.input.resolve() == args.out_wav.resolve():
-            parser.error("--out-wav must not overwrite the input WAV file.")
+    if (
+        args.input is not None
+        and args.out_wav is not None
+        and args.input.resolve() == args.out_wav.resolve()
+    ):
+        parser.error("--out-wav must not overwrite the input WAV file.")
 
     try:
         sos = design_filter(
